@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Freebuff 따라 하기</title>
+<meta name="description" content="Buffy에게 부탁하고, 내 소개 페이지까지 만들어 보는 실습">
+<meta property="og:title" content="Freebuff 따라 하기">
+<meta property="og:description" content="그림을 보며 한 단계씩">
+<meta name="theme-color" content="#D3ECC0">
+<style>
+:root{--cob:#1D4ED8;--cob-d:#1E3A8A;--tan:#C2410C;--tan-d:#9A3412;--bg:#F7F8FA;--ink:#111827;--soft:#475569;--line:#E2E8F0;--bt:#EFF6FF;--tt:#FFF7ED;--term:#1E293B;--bar:72px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.6 Pretendard,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;letter-spacing:-.015em;word-break:keep-all;overflow-wrap:break-word;padding-bottom:calc(var(--bar) + env(safe-area-inset-bottom))}
+h1,h2,h3,p,ol,ul,dl,dd{margin:0;padding:0}
+p,li,dd,span,small,label{text-wrap:pretty}
+.lead,.info .end,details .a b{text-wrap:balance}
+.nw{white-space:nowrap}
+ol,ul{list-style:none}
+a{color:var(--cob)}
+button{font:inherit;font-weight:800;letter-spacing:-.02em;cursor:pointer}
+:focus-visible{outline:3px solid var(--tan);outline-offset:3px}
+h1:focus{outline:none}
+[hidden]{display:none!important}
+b{font-weight:800}
+.ui{display:inline-block;font-weight:800;background:var(--bt);color:var(--cob-d);border-radius:8px;padding:0 7px;white-space:nowrap;line-height:1.45}
+.sq{display:inline-block;width:.72em;height:.72em;border-radius:2px;background:currentColor;vertical-align:-.04em;margin:0 .12em}
+
+/* 탭 줄 */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff;border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs ul{display:flex;max-width:960px;margin:0 auto}
+.tabs li{flex:1;min-width:0}
+.tabs a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:var(--bar);color:var(--soft);text-decoration:none;font-weight:700;font-size:15px;line-height:1;transition:background .2s,color .2s}
+.tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.tabs a:hover{background:var(--bt);color:var(--cob)}
+.tabs a[aria-current]{background:var(--cob);color:#fff;font-weight:800}
+.tabs a.ok::after{content:'';position:absolute;top:9px;left:calc(50% + 10px);width:13px;height:13px;border-radius:50%;background:var(--tan);border:2.5px solid #fff}
+
+/* 배너 */
+.hero{background:var(--cob);color:#fff;overflow:hidden}
+.hero>div{position:relative;max-width:800px;margin:0 auto;min-height:196px;padding:26px 20px 28px;padding-right:clamp(146px,38vw,250px);display:flex;flex-direction:column;justify-content:center;gap:8px}
+.pill{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--cob);border-radius:999px;padding:3px 14px 3px 10px;font-weight:800;font-size:18px;white-space:nowrap}
+.pill::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--tan)}
+h1{font-size:clamp(30px,7.6vw,46px);font-weight:800;line-height:1.18;letter-spacing:-.04em;text-wrap:balance}
+.hero .sub{color:#E2F3D6;font-weight:600}
+.who{position:absolute;right:max(10px,2vw);bottom:0;width:clamp(128px,32vw,200px)}
+.who svg{display:block;width:100%;height:auto}
+
+/* 본문 */
+.in{max-width:800px;margin:0 auto;padding:22px 20px 36px}
+.lead{color:var(--soft)}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 6px 18px rgba(15,23,42,.05);padding:18px;transition:transform .2s ease,box-shadow .2s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(15,23,42,.05),0 12px 26px rgba(59,116,32,.10)}
+.steps>li{margin-top:14px}
+.sh{display:flex;align-items:center;gap:12px}
+.no{flex:none;display:grid;place-items:center;min-width:46px;height:34px;padding:0 8px;border-radius:10px;background:var(--cob);color:#fff;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums;letter-spacing:0}
+h2{font-size:clamp(22px,5.4vw,26px);font-weight:800;line-height:1.3;letter-spacing:-.03em;text-wrap:balance}
+h3{font-size:20px;font-weight:800;line-height:1.35;letter-spacing:-.025em;text-wrap:balance}
+.tri{display:grid;gap:10px;margin-top:14px}
+.tri>div{display:grid;gap:4px}
+.tri dt{justify-self:start;font-weight:800;font-size:18px;line-height:1.5;border-radius:999px;padding:0 12px;background:var(--bt);color:var(--cob-d);white-space:nowrap}
+.tri .ck dt{background:#F1F5F9;color:var(--soft)}
+.tri .nf dt{background:var(--tt);color:var(--tan-d)}
+@media (min-width:560px){.tri>div{grid-template-columns:7.4em 1fr;gap:12px;align-items:start}}
+.done{display:flex;align-items:center;gap:12px;margin-top:12px;min-height:48px;font-weight:800;color:var(--cob-d);cursor:pointer;border-top:1.5px dashed var(--line);padding-top:10px}
+.done input{width:26px;height:26px;margin:0;accent-color:var(--cob);flex:none;cursor:pointer}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:8px 18px;background:var(--cob);color:#fff;border:2px solid var(--cob);border-radius:14px;text-decoration:none;font-weight:800;text-align:center;transition:transform .15s ease,box-shadow .15s ease}
+.btn.ghost{background:#fff;color:var(--cob)}
+.btns .btn{flex:1 1 150px}
+.btn:hover,.copy:hover,.next:hover,.mc:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(59,116,32,.22)}
+.btn:active,.copy:active,.next:active,.mc:active,.modes button:active{transform:scale(.97);box-shadow:none}
+.info{margin-top:14px;background:var(--bt);border-radius:16px;padding:14px 16px}
+.info li{display:flex;gap:10px;margin-top:6px}
+.info li::before{content:'';flex:none;width:8px;height:8px;margin-top:.7em;border-radius:50%;background:var(--cob)}
+.info .end{margin-top:10px;font-weight:800;color:var(--cob-d)}
+
+/* 미션 머리 */
+.mission{margin-top:38px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.mission:first-of-type{margin-top:22px}
+.tag{display:inline-flex;align-items:center;min-height:34px;padding:0 14px;border-radius:999px;background:var(--tan);color:#fff;font-weight:800;font-size:18px;white-space:nowrap}
+.meta{color:var(--soft);font-weight:600;width:100%}
+.mini{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;padding:0 16px;border-radius:12px;border:2px solid var(--cob);background:#fff;color:var(--cob);font-size:18px}
+.mini:hover{background:var(--bt)}
+
+/* 승인 카드 모양 주의 상자 */
+.approve{margin-top:16px;background:#fff;border:2px solid var(--ink);border-radius:20px;overflow:hidden;box-shadow:0 6px 0 rgba(17,24,39,.08)}
+.approve .hd{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--tt);border-bottom:1.5px solid #FED7AA;font-weight:800;color:var(--tan-d)}
+.approve .hd i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--tan)}
+.approve .hd svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.approve .bd{padding:12px 16px 4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px 16px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);font-weight:700;background:#fff;white-space:nowrap}
+.chip::before{content:'';width:8px;height:8px;border-radius:2px;background:var(--tan)}
+
+/* 모드 전환 칩 */
+.modes{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;background:#E2E8F0;padding:5px;border-radius:16px;margin-top:14px}
+@media (min-width:560px){.modes{grid-template-columns:repeat(4,1fr)}}
+.modes button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:0;border-radius:12px;background:transparent;color:var(--soft);font-size:18px;transition:background .2s,color .2s,transform .15s}
+.modes button:hover{background:rgba(255,255,255,.65);color:var(--cob)}
+.modes button[aria-pressed=true]{background:#fff;color:var(--cob);box-shadow:0 1px 3px rgba(15,23,42,.15)}
+.modes svg,.sh .mi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* 문장 카드 */
+#list{display:grid;gap:22px;margin-top:20px}
+@media (min-width:960px){#list{grid-template-columns:1fr 1fr;align-items:start}}
+.say .sh{gap:10px}
+.sh .mi{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--bt);color:var(--cob)}
+.bubble{position:relative;margin-top:10px;background:#fff;border:2.5px solid #BFE0AC;border-radius:22px 22px 6px 22px;padding:14px 16px;font-size:19px;font-weight:600;line-height:1.65;box-shadow:0 4px 12px rgba(59,116,32,.07);transition:transform .2s ease,box-shadow .2s ease}
+.say:hover .bubble,.say:hover .term{transform:translateY(-2px);box-shadow:0 10px 22px rgba(59,116,32,.14)}
+.t mark{background:#FFEDD5;color:var(--tan-d);border-bottom:2px dashed var(--tan);border-radius:6px;padding:0 5px;cursor:text}
+.t mark:focus{outline:3px solid var(--cob);outline-offset:1px}
+.stop{color:var(--tan);font-weight:800}
+.stop::before{content:'';display:inline-block;width:.68em;height:.68em;border-radius:2px;background:currentColor;margin-right:.3em;vertical-align:-.02em}
+.term{margin-top:10px;background:var(--term);border-radius:16px;overflow:hidden;border:1px solid #0F172A;transition:transform .2s ease,box-shadow .2s ease}
+.term .bar{display:flex;align-items:center;gap:7px;padding:10px 14px;background:#0F172A}
+.term .bar span{width:11px;height:11px;border-radius:50%;background:#64748B}
+.term .bar span:nth-child(2){background:#94A3B8}.term .bar span:nth-child(3){background:#CBD5E1}
+.term .t{padding:14px 16px 16px;color:#F8FAFC;font-size:19px;font-weight:600;line-height:1.65}
+.term .t::before{content:'›';color:#FDBA74;font-weight:800;margin-right:8px}
+.term .t mark{background:#FDBA74;color:var(--ink);border-bottom-color:#fff}
+.term .stop{color:#FDBA74}
+.row{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
+.copy{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px 0 14px;border:0;border-radius:14px;background:var(--cob);color:#fff;font-size:18px;transition:transform .15s ease,box-shadow .15s ease}
+.copy svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.did{font-weight:700;color:var(--cob-d)}
+.note{display:flex;gap:8px;margin-top:8px;color:var(--soft)}
+.note::before{content:'';flex:none;width:8px;height:8px;margin-top:.7em;border-radius:50%;background:var(--cob)}
+.warn{display:flex;gap:8px;align-items:flex-start;margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--tt);color:var(--tan-d);font-weight:700}
+.warn::before{content:'';flex:none;width:.68em;height:.68em;margin-top:.45em;border-radius:2px;background:var(--tan)}
+.tip{margin-top:22px;padding:16px 18px;border-radius:18px;background:var(--tt);border:1.5px solid #FED7AA}
+
+/* 설정 순서 */
+.set>li{margin-top:16px}
+.opt{margin-left:auto;flex:none;font-size:18px;font-weight:700;color:var(--soft);border:1.5px solid var(--line);border-radius:999px;padding:0 10px;white-space:nowrap}
+.card>p{margin-top:8px}
+.path{counter-reset:p;margin-top:12px;background:var(--bg);border-radius:16px;padding:6px 14px}
+.path li{counter-increment:p;position:relative;display:flex;align-items:center;gap:12px;padding:10px 0;font-weight:700;flex-wrap:nowrap}
+.path .ui{white-space:normal}
+.path li::before{content:counter(p);flex:none;width:30px;height:30px;border-radius:50%;background:var(--cob);color:#fff;font-size:18px;font-weight:800;display:grid;place-items:center;letter-spacing:0}
+.path li+li{border-top:1.5px solid var(--line)}
+.path .txt{flex:1 1 auto;min-width:0}
+.path .mc{flex:none}
+.path li.cm{flex-wrap:wrap;row-gap:8px}
+.path .cmd{flex:1 0 100%;margin-left:42px}
+.path .cmd .ui{line-height:1.6}
+.mc{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--cob);color:#fff;font-size:18px;transition:transform .15s,box-shadow .15s}
+.sh h3{flex:0 1 auto;min-width:0}
+.sh.o{flex-wrap:wrap;row-gap:6px}
+.legend{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+@media (min-width:560px){.legend{grid-template-columns:1fr 1fr}}
+.legend div{display:flex;align-items:center;gap:12px;background:var(--bt);border-radius:14px;padding:10px 14px;line-height:1.4}
+.legend b{display:block;color:var(--cob-d)}
+.legend span{white-space:nowrap}
+.legend svg{width:22px;height:22px;fill:none;stroke:var(--cob);stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* 확인 */
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:14px}
+.three .card{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.list{margin-top:14px;padding:4px 18px}
+.list .done{align-items:flex-start;margin:0;padding:14px 0;color:var(--ink);font-weight:500;border-top:0;border-bottom:1.5px solid var(--line)}
+.list .done:last-child{border-bottom:0}
+.list .done input{margin-top:2px}
+.list b{display:block;font-size:19px;line-height:1.4}
+.list small{display:block;font-size:18px;color:var(--soft)}
+.sec{margin-top:34px}
+
+/* 질문 */
+details{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:18px;transition:box-shadow .2s}
+details:hover{box-shadow:0 8px 20px rgba(59,116,32,.08)}
+summary{position:relative;display:flex;align-items:center;min-height:58px;padding:12px 52px 12px 18px;font-weight:800;font-size:19px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'';position:absolute;right:22px;top:50%;width:10px;height:10px;margin-top:-8px;border:solid var(--tan);border-width:0 3px 3px 0;transform:rotate(45deg);transition:transform .2s}
+details[open] summary::after{transform:translateY(4px) rotate(225deg)}
+details .a{padding:0 18px 18px}
+details .a p+p,details .a p+ul,details .a ul+p{margin-top:8px}
+details .a ul li{display:flex;gap:10px;margin-top:6px}
+details .a ul li::before{content:'';flex:none;width:8px;height:8px;margin-top:.7em;border-radius:50%;background:var(--cob)}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.plans div{background:var(--bg);border-radius:14px;padding:10px 12px}
+.plans b{display:block;color:var(--cob-d)}
+.src{margin-top:30px;color:var(--soft)}
+.src ol{margin-top:8px;counter-reset:s}
+.src li{counter-increment:s;display:flex;gap:10px;margin-top:6px}
+.src li::before{content:counter(s);flex:none;min-width:30px;color:var(--cob);font-weight:800}
+
+.next{display:block;width:100%;margin-top:30px;min-height:58px;border:0;border-radius:16px;background:var(--tan);color:#fff;font-size:20px;transition:transform .15s,box-shadow .15s}
+.next:hover{box-shadow:0 8px 18px rgba(194,65,12,.28)}
+#nosave{margin-top:10px;padding:12px 16px;border-radius:14px;background:var(--tt);color:var(--tan-d);font-weight:700}
+#toast{position:fixed;left:50%;bottom:calc(var(--bar) + 16px + env(safe-area-inset-bottom));transform:translate(-50%,16px);max-width:calc(100% - 32px);background:var(--ink);color:#fff;font-weight:700;border-radius:999px;padding:12px 22px;opacity:0;visibility:hidden;transition:.2s;z-index:20;text-align:center}
+#toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
+
+/* 움직임 */
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.94)}to{opacity:1;transform:none}}
+.enter .in>*{animation:rise .45s ease backwards;animation-delay:calc(var(--d,0) * 60ms)}
+.enter .who{animation:pop .5s ease backwards}
+.enter h1,.enter .pill,.enter .sub{animation:rise .4s ease backwards}
+
+@media (min-width:800px){
+  body{padding:var(--bar) 0 0}
+  .tabs{top:0;bottom:auto;border-top:0;border-bottom:1.5px solid var(--line)}
+  .tabs a{flex-direction:row;gap:9px;font-size:18px}
+  .tabs a.ok::after{top:12px;left:auto;right:14px}
+  .hero>div{min-height:230px}
+  .steps,.set{scroll-margin-top:calc(var(--bar) + 12px)}
+  #examples{scroll-margin-top:calc(var(--bar) + 12px)}
+  #toast{bottom:28px}
+}
+@media (max-width:360px){.hero>div{padding-right:128px}.who{width:118px;right:6px}.in{padding-left:16px;padding-right:16px}.path .cmd{margin-left:0}}
+summary>span{text-wrap:balance}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .card:hover,.btn:hover,.copy:hover,.next:hover,.mc:hover,.say:hover .bubble,.say:hover .term{transform:none}
+}
+
+/* ===== 수정본: Buffy, 화면 그림, 짧은 글 ===== */
+.hero>div{min-height:212px}
+.who{width:clamp(136px,36vw,232px)}
+.who path,.who .f-open path{stroke-linecap:round;stroke-linejoin:round}
+.f-open path,.f-shut path,.f-joy path{fill:none;stroke:#252B27;stroke-width:8}
+.f-shut,.f-joy{opacity:0}
+.hop{animation:hop 8s ease-in-out .8s infinite}
+.f-open{animation:fo 8s step-end .8s infinite}.f-shut{animation:fs 8s step-end .8s infinite}.f-joy{animation:fj 8s step-end .8s infinite}
+@keyframes hop{0%,12%{transform:none}15%{transform:translateY(12px)}20%{transform:translateY(-32px)}23%{transform:translateY(-32px)}27%{transform:translateY(12px)}31%{transform:translateY(8px)}36%{transform:translateY(-32px)}39%{transform:translateY(-32px)}43%{transform:translateY(8px)}47%,100%{transform:none}}
+@keyframes fo{0%{opacity:1}14%{opacity:0}46%{opacity:1}}
+@keyframes fs{0%{opacity:0}14%{opacity:1}21%{opacity:0}28%{opacity:1}37%{opacity:0}}
+@keyframes fj{0%{opacity:0}21%{opacity:1}28%{opacity:0}37%{opacity:1}46%{opacity:0}}
+.do{margin-top:10px}
+.no{min-width:36px;font-size:19px}
+.shot{margin:14px 0 0}
+.shot figcaption{margin-top:8px;color:var(--soft);font-weight:600;text-wrap:balance}
+.win{position:relative;background:#EFF1EE;border:1.5px solid #D5DAD2;border-radius:16px;overflow:hidden;font-size:15px;line-height:1.45;color:#1B1D1B}
+.win.pad{padding:16px;background:#F3F7F0}
+.win svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.n{display:inline-grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--tan);color:#fff;font:800 16px/1 Pretendard,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;letter-spacing:0}
+.hit{position:relative;outline:3px solid var(--tan);outline-offset:2px;z-index:1}
+.hit>.n{position:absolute;right:-14px;top:-14px;border:2px solid #fff;animation:nudge 2.4s ease-in-out infinite}
+@keyframes nudge{0%,70%,100%{transform:none}80%{transform:scale(1.18)}}
+.gb{background:#6BA54A;color:#fff;border-radius:9px;padding:6px 12px;font-weight:700;white-space:nowrap;background:#4E8330}
+.lb{background:#E4E7E2;border-radius:9px;padding:6px 12px;font-weight:600;white-space:nowrap}
+.dim{color:#6B736A}
+.site{padding:14px 18px 22px;background:#FAFBF9}
+.site .top{display:flex;justify-content:space-between;align-items:center;font-size:17px}.site .top b{font-weight:800}
+.site .big{font-size:clamp(26px,7vw,38px);font-weight:700;line-height:1.15;margin:18px 0 16px;letter-spacing:-.03em}.site em{font-style:normal;color:#3F7022}
+.site .two{display:flex;flex-wrap:wrap;gap:8px}
+.site .web{display:inline-block;margin-top:16px;padding:5px 10px;border-radius:8px;text-decoration:underline;font-weight:700;background:#fff}
+.app{display:grid;grid-template-columns:52px minmax(116px,170px) 1fr;min-height:216px}
+.app.wide{grid-template-columns:52px 1fr}
+.rail{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0}
+.k{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;color:#3B423A}.k svg{width:21px;height:21px}.k.sel{background:#D9DED6}
+.rail .hit>.n{right:-11px;top:auto;bottom:-12px;width:24px;height:24px;font-size:14px}
+.side{background:#FAFBF9;padding:12px 10px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;border-left:1.5px solid #D5DAD2}
+.sw{display:inline-flex;background:#E4E7E2;border-radius:9px;padding:3px}.sw b{padding:3px 9px;border-radius:7px;font-weight:700}.sw .on{background:#4E8330;color:#fff}
+.it{padding:4px 8px;border-radius:8px;font-weight:600;white-space:nowrap}
+.mn{background:#fff;border-left:1.5px solid #D5DAD2;padding:14px;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;min-width:0}
+.mn .q{margin:auto 0;text-align:center;font-weight:700;font-size:16px}
+.cp{position:relative;display:flex;justify-content:space-between;border:1.5px solid #D5DAD2;border-radius:12px;padding:12px;background:#fff;color:#5B635A;min-height:52px}
+.cp>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:480px){.app:not(.wide) .q{display:none}.app:not(.wide) .cp{padding:12px 8px}.app:not(.wide) .cp>span{font-size:0}.app:not(.wide) .cp>span::after{content:'입력창';font-size:14px}}
+.cp.hit>.n{right:-10px;top:-14px}
+.tagb{margin:auto;text-align:center}.tagb svg{display:block;width:92px;height:74px;margin-bottom:-10px;stroke:none;overflow:visible}.tagb b{position:relative;display:inline-block;background:#fff;border:1.5px solid #D5DAD2;border-radius:12px;padding:4px 20px;font-size:17px}
+.talk{padding:14px;display:flex;flex-direction:column;gap:10px;background:#fff}
+.talk .me{align-self:flex-end;max-width:88%;background:#1F211F;color:#fff;border-radius:12px;padding:8px 12px;font-weight:600}
+.talk .it2{align-self:flex-start;background:#E6ECE2;border-radius:12px;padding:10px 16px;line-height:1.75;font-size:16px}.talk .it2 b{color:#3F7022;margin-right:6px}
+.win table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1.5px solid #D5DAD2;border-radius:12px;overflow:hidden;font-size:16px}
+.win th{background:#4E8330;color:#fff;font-weight:700}.win th,.win td{padding:9px 8px;text-align:center}.win tr+tr td{border-top:1.5px solid #E6EAE3}
+.dlg{margin:18px auto;max-width:400px;width:calc(100% - 32px);background:#fff;border:1.5px solid #D5DAD2;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px;box-shadow:0 8px 20px rgba(17,24,39,.08)}
+.dlg .t{font-size:17px}
+.opt3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px}.o{display:grid;place-items:center;border:1.5px solid #D5DAD2;border-radius:10px;min-height:46px;font-weight:700;white-space:nowrap}
+.opt3 .hit>.n{right:auto;left:-10px}
+.drop{border:1.5px dashed #B9C1B5;border-radius:10px;padding:14px;text-align:center;color:#6B736A}
+.end{align-self:flex-end}
+.row2{display:flex;align-items:center;justify-content:space-between;gap:10px}.row2+.row2{border-top:1.5px solid #E6EAE3;padding-top:14px}
+.keys{display:flex;justify-content:space-between;align-items:center;margin-bottom:auto}.keys .k{background:#E4E7E2}.keys .hit>.n{right:auto;left:-20px;top:-6px}
+.split{display:grid;grid-template-columns:1fr;gap:10px}.split .talk{padding:0}
+.pv{border:1.5px solid #D5DAD2;border-radius:12px;padding:10px;background:#F3F7F0}.pv .t{display:block;margin-bottom:8px;font-size:14px;color:#3F7022}
+@media (min-width:560px){.split{grid-template-columns:1fr 1.1fr}}
+.pg{position:relative;flex:1;min-width:0;background:#fff;border:1.5px solid #D5DAD2;border-radius:12px;padding:14px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.pg b{font-size:18px}.pg small{font-size:14px;color:#475569;text-wrap:balance}
+.av{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#DCEBD2;color:#3F7022}.av svg{width:28px;height:28px}
+.tg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:4px}.tg i{font-style:normal;font-size:13px;background:#EEF2EB;border-radius:99px;padding:1px 8px;white-space:nowrap}
+.hello{margin-top:8px;background:var(--cob);color:#fff;border-radius:9px;padding:5px 12px;font-weight:700;white-space:nowrap}
+.pop{position:absolute;right:-6px;top:-10px;background:var(--tan);color:#fff;border-radius:12px 12px 12px 3px;padding:4px 10px;font-weight:800;white-space:nowrap}
+.pair{display:flex;align-items:stretch;gap:8px}.pair .ar{flex:none;align-self:center;width:24px;height:24px;color:var(--tan);stroke-width:3}
+.key{display:grid;gap:8px;margin-top:14px}.key li{display:flex;align-items:center;gap:12px}.key b{margin-right:8px}
+.key li>span{display:flex;flex-wrap:wrap;column-gap:2px}
+@media (min-width:560px){.key{grid-template-columns:1fr 1fr}}
+.ms{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ms button{display:grid;gap:2px;min-height:66px;padding:8px 4px;border:2px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);font-size:19px;line-height:1.3;transition:background .2s,color .2s,transform .15s}
+.ms small{font-size:15px;font-weight:700;color:var(--soft)}
+.ms button:hover{border-color:var(--cob);transform:translateY(-2px)}
+.ms button[aria-pressed=true]{background:var(--cob);border-color:var(--cob);color:#fff}.ms button[aria-pressed=true] small{color:#E2F3D6}
+.hint{margin-top:14px}.hint mark{background:#FFEDD5;color:var(--tan-d);border-bottom:2px dashed var(--tan);border-radius:6px;padding:0 5px;font-weight:700}
+.mh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-top:20px}.mh .meta{width:auto}
+.slot .bubble,.slot .term{margin-top:12px}
+.help{margin-top:14px;border:0;background:var(--tt);border-radius:14px}.help summary{min-height:50px;font-size:18px;padding:10px 46px 10px 16px;color:var(--tan-d)}.help .a{padding:0 16px 14px}
+.more{margin-top:28px}.more>.a{padding-top:0}.more .modes{margin-top:0}
+.ic{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:15px;background:#E9F4E2;color:#3F7022}.ic svg{width:29px;height:29px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.duo{display:grid;gap:14px;margin-top:14px}.duo h3{margin-top:10px}
+.tiles{display:grid;gap:12px;margin-top:14px}
+@media (min-width:640px){.duo,.tiles{grid-template-columns:1fr 1fr}}
+.tile{display:flex;align-items:center;gap:14px;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:14px 16px;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(59,116,32,.10)}
+.tile>span:nth-child(2){flex:1;min-width:0}.tile b{display:block;line-height:1.35;text-wrap:balance}.tile small{display:block;font-size:18px;line-height:1.45;color:var(--soft);text-wrap:balance}
+.tile input{flex:none;width:28px;height:28px;margin:0;accent-color:var(--cob)}
+.tile:has(input:checked){border-color:var(--cob);background:var(--bt)}
+.tile:focus-within{outline:3px solid var(--tan);outline-offset:2px}
+.src details .a ol{margin-top:0}
+:root{--cob:#3B7420;--cob-d:#1F4F05;--bg:#F8FCF4;--bt:#EBF6E3;--line:#DCE8D3;--term:#1C2619}
+.hero{background:#D3ECC0;color:#17330A}.hero .sub{color:#33521F}.pill{background:#1F4F05;color:#fff}.pill::before{background:#9BD37C}
+.hero>div{min-height:244px;padding-right:clamp(132px,43vw,262px)}.who{width:clamp(124px,42vw,240px)}
+.term{border-color:#0F160D}.term .bar{background:#10170E}
+.next{background:#1F4F05}.next:hover{box-shadow:0 8px 18px rgba(31,79,5,.28)}
+.mh{position:relative;padding-right:92px;min-height:58px;align-content:center}.mh+.steps>li:first-child{margin-top:0}.mh+.tiles{margin-top:0}
+.peek{position:absolute;right:14px;bottom:-3px;width:88px;height:auto}
+@media (min-width:640px){.mh{padding-right:130px;min-height:78px}.peek{width:118px;right:24px}.check .peek{right:24px}}
+@media (max-width:360px){.hero>div{padding-right:132px}.who{width:124px;right:6px}.app{grid-template-columns:44px 112px 1fr}.app.wide{grid-template-columns:44px 1fr}.mn{padding:10px}.side{padding:12px 6px}.it{padding:4px 5px}.win{font-size:14px}.opt3{gap:5px;font-size:12.5px;grid-template-columns:1.45fr .9fr 1.1fr}.dlg{padding:14px 12px}.pair{gap:4px}.card{padding:16px 14px}.ic{width:46px;height:46px}.tile{gap:10px;padding:12px}}
+@media (prefers-reduced-motion:reduce){.tile:hover,.ms button:hover{transform:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs></defs></svg>
+
+<nav class="tabs" aria-label="실습 단계"><ul>
+  <li><a href="#start"><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>시작</a></li>
+  <li><a href="#use"><svg viewBox="0 0 24 24"><path d="M4 5.5h16V16h-8.5L7 20v-4H4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>활용</a></li>
+  <li><a href="#set"><svg viewBox="0 0 24 24"><path d="M3.5 8h9M18.5 8h2M3.5 16h2M11.5 16h9"/><circle cx="15.5" cy="8" r="2.7"/><circle cx="8.5" cy="16" r="2.7"/></svg>설정</a></li>
+  <li><a href="#check"><svg viewBox="0 0 24 24"><path d="M12 2.8l7.5 3v5.7c0 4.5-3 7.9-7.5 9.7-4.5-1.8-7.5-5.2-7.5-9.7V5.8z"/><path d="M8.7 12l2.4 2.4 4.3-4.6"/></svg>확인</a></li>
+  <li><a href="#faq"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M9.3 9.5a2.7 2.7 0 1 1 3.9 2.4c-.8.4-1.2.9-1.2 1.8M12 16.9v.1"/></svg>질문</a></li>
+</ul></nav>
+
+<main>
+<section class="page" id="start">
+  <header class="hero"><div>
+    <span class="pill">시작</span>
+    <h1 tabindex="-1">Buffy 만나기</h1>
+    <p class="sub">설치 없이 세 단계</p>
+    <span class="who" aria-hidden="true"><svg viewBox="-28 -44 370 362">
+      <circle cx="157" cy="140" r="176" fill="#FBFFF7"/>
+      <path d="M32 166L90 150H224L282 166V212H32z" fill="#6A9E4E"/>
+      <g class="hop"><path d="M47 84C47 34 62 16 112 16H203C253 16 268 34 268 84V150C268 186 250 196 222 196H93C65 196 47 186 47 150z" fill="#7DB461"/><path d="M49.500 56Q157 35 265.500 56Q268 68 268 81Q157 56 47 81Q47 68 49.500 56z" fill="#1F4F05"/>
+        <g class="f-open"><ellipse cx="112" cy="121" rx="26" ry="32" fill="#fff"/><ellipse cx="203" cy="121" rx="26" ry="32" fill="#fff"/><ellipse cx="119" cy="122" rx="16" ry="21" fill="#252B27"/><ellipse cx="210" cy="122" rx="16" ry="21" fill="#252B27"/><circle cx="109" cy="106" r="8" fill="#fff"/><circle cx="200" cy="106" r="8" fill="#fff"/><path d="M135 170q11 15 22 2q11 13 22-2" /></g>
+        <g class="f-shut"><path d="M95 98l31 23-31 23M220 98l-31 23 31 23"/><ellipse cx="157" cy="178" rx="8" ry="10" fill="#252B27" stroke="none"/></g>
+        <g class="f-joy"><path d="M90 130q22-32 45 0M180 130q22-32 45 0"/><path d="M137 168q20 8 40 0q-6 17-20 17t-20-17z" fill="#252B27" stroke-width="3"/></g>
+      </g>
+      <circle cx="32" cy="180" r="25" fill="#1F4F05"/><circle cx="282" cy="180" r="25" fill="#1F4F05"/>
+      <rect x="-20" y="196" width="354" height="118" rx="30" fill="#DADCD9"/><rect x="-14" y="200" width="342" height="100" rx="26" fill="#fff"/>
+      <text x="157" y="270" text-anchor="middle" font-size="58" font-weight="800" letter-spacing="-2" fill="#1B1D1B">Freebuff</text>
+    </svg></span>
+  </div></header>
+  <div class="in">
+    <p class="lead">만 18세 이상만 쓸 수 있어요.</p>
+    <p id="nosave" hidden>이 브라우저는 체크를 저장하지 못해요.</p>
+    <ol class="steps">
+      <li class="card"><div class="sh"><span class="no">1</span><h3>홈페이지 열기</h3></div>
+        <p class="do"><span class="ui">Or continue on web</span>을 눌러요.</p><figure class="shot"><div class="win " aria-hidden="true"><div class="site"><div class="top"><b>Freebuff</b><span class="gb">Try Freebuff</span></div><div class="big">One <em>free</em> AI<br>for <em>everything</em></div><div class="two"><span class="gb">Download for Windows</span><span class="lb">Download for mobile</span></div><span class="web hit">Or continue on web<i class="n">1</i></span></div></div><figcaption>1번을 누르면 설치 없이 웹에서 시작해요</figcaption></figure><div class="btns"><a class="btn" href="https://freebuff.com" target="_blank" rel="noopener">freebuff.com 열기</a></div><label class="done"><input type="checkbox" data-k="a1">눌렀어요</label></li>
+      <li class="card"><div class="sh"><span class="no">2</span><h3>로그인하기</h3></div>
+        <p class="do">계정을 만들고 로그인해요.</p><details class="help"><summary>화면이 안 넘어가요</summary><div class="a"><p>광고 차단기를 잠시 끄고 새로고침해 보세요.</p></div></details><label class="done"><input type="checkbox" data-k="a2">로그인했어요</label></li>
+      <li class="card"><div class="sh"><span class="no">3</span><h3>화면 익히기</h3></div>
+        <p class="do">번호 네 곳만 기억하면 돼요.</p><figure class="shot"><div class="win " aria-hidden="true"><div class="app">
+        <div class="rail"><span class="k hit"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="4.5"/><path d="M3.5 9h17M9 13v2M15 13v2"/></svg><i class="n">1</i></span><span class="k sel"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></span><span class="k"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></span><span class="k"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span></div>
+        <div class="side"><span class="sw hit"><b class="on">Code</b><b class="">Chat</b><i class="n">2</i></span><span class="it">New chat</span><span class="it hit">New project<i class="n">3</i></span><span class="it dim">Search</span></div>
+        <div class="mn"><p class="q">What can I help build?</p><div class="cp hit"><span>Ask Freebuff…</span><i class="n">4</i></div></div></div></div></figure><ul class="key"><li><i class="n">1</i><span><b>Buffy</b>비서에게 부탁</span></li><li><i class="n">2</i><span><b>Code · Chat</b>만들기 · 물어보기</span></li><li><i class="n">3</i><span><b>New project</b>새로 만들기</span></li><li><i class="n">4</i><span><b>입력창</b>쓰고 Enter</span></li></ul><label class="done"><input type="checkbox" data-k="a3">찾았어요</label></li>
+    </ol>
+    <button class="next" type="button" data-go="use">다음</button>
+  </div>
+</section>
+
+<section class="page" id="use">
+  <header class="hero"><div>
+    <span class="pill">활용</span>
+    <h1 tabindex="-1">말로 부탁하기</h1>
+    <p class="sub">미션을 하나씩</p>
+    <span class="who" aria-hidden="true"><svg viewBox="-28 -44 370 362">
+      <circle cx="157" cy="140" r="176" fill="#FBFFF7"/>
+      <path d="M32 166L90 150H224L282 166V212H32z" fill="#6A9E4E"/>
+      <g class="hop"><path d="M47 84C47 34 62 16 112 16H203C253 16 268 34 268 84V150C268 186 250 196 222 196H93C65 196 47 186 47 150z" fill="#7DB461"/><path d="M49.500 56Q157 35 265.500 56Q268 68 268 81Q157 56 47 81Q47 68 49.500 56z" fill="#1F4F05"/>
+        <g class="f-open"><ellipse cx="112" cy="121" rx="26" ry="32" fill="#fff"/><ellipse cx="203" cy="121" rx="26" ry="32" fill="#fff"/><ellipse cx="119" cy="122" rx="16" ry="21" fill="#252B27"/><ellipse cx="210" cy="122" rx="16" ry="21" fill="#252B27"/><circle cx="109" cy="106" r="8" fill="#fff"/><circle cx="200" cy="106" r="8" fill="#fff"/><path d="M135 170q11 15 22 2q11 13 22-2" /></g>
+        <g class="f-shut"><path d="M95 98l31 23-31 23M220 98l-31 23 31 23"/><ellipse cx="157" cy="178" rx="8" ry="10" fill="#252B27" stroke="none"/></g>
+        <g class="f-joy"><path d="M90 130q22-32 45 0M180 130q22-32 45 0"/><path d="M137 168q20 8 40 0q-6 17-20 17t-20-17z" fill="#252B27" stroke-width="3"/></g>
+      </g>
+      <circle cx="32" cy="180" r="25" fill="#1F4F05"/><circle cx="282" cy="180" r="25" fill="#1F4F05"/>
+      <rect x="-20" y="196" width="354" height="118" rx="30" fill="#DADCD9"/><rect x="-14" y="200" width="342" height="100" rx="26" fill="#fff"/>
+      <rect x="28" y="216" width="150" height="26" rx="13" fill="#DDE8D5"/><rect x="136" y="254" width="150" height="26" rx="13" fill="#6BA54A"/>
+    </svg></span>
+  </div></header>
+  <div class="in">
+    <div class="ms" role="group" aria-label="미션 고르기"><button type="button" data-m="1"><small>미션 1</small>비서</button><button type="button" data-m="2"><small>미션 2</small>만들기</button><button type="button" data-m="3"><small>미션 3</small>고치기</button></div>
+    <p class="lead hint"><mark>주황 칸</mark>은 눌러서 내 말로 바꿔요.</p>
+    <div class="mb" data-m="1"><div class="mh"><svg class="peek" viewBox="0 0 314 196" aria-hidden="true"><path d="M47 84C47 34 62 16 112 16H203C253 16 268 34 268 84V150C268 186 250 196 222 196H93C65 196 47 186 47 150z" fill="#7DB461"/><path d="M49.500 56Q157 35 265.500 56Q268 68 268 81Q157 56 47 81Q47 68 49.500 56z" fill="#1F4F05"/><ellipse cx="112" cy="121" rx="26" ry="32" fill="#fff"/><ellipse cx="203" cy="121" rx="26" ry="32" fill="#fff"/><ellipse cx="119" cy="122" rx="16" ry="21" fill="#252B27"/><ellipse cx="210" cy="122" rx="16" ry="21" fill="#252B27"/><circle cx="109" cy="106" r="8" fill="#fff"/><circle cx="200" cy="106" r="8" fill="#fff"/><path d="M135 164q11 15 22 2q11 13 22-2" fill="none" stroke="#252B27" stroke-width="8" stroke-linecap="round"/><circle cx="32" cy="172" r="25" fill="#1F4F05"/><circle cx="282" cy="172" r="25" fill="#1F4F05"/></svg><h2>Buffy에게 할 일 맡기기</h2><p class="meta">12분</p></div>
+    <ol class="steps">
+      <li class="card"><div class="sh"><span class="no">1</span><h3>Buffy 열기</h3></div>
+        <p class="do">맨 왼쪽 줄의 첫 번째 단추를 눌러요.</p><figure class="shot"><div class="win " aria-hidden="true"><div class="app wide">
+        <div class="rail"><span class="k sel hit"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="4.5"/><path d="M3.5 9h17M9 13v2M15 13v2"/></svg><i class="n">1</i></span><span class="k"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></span><span class="k"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></span><span class="k"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span></div>
+        
+        <div class="mn"><div class="tagb"><svg viewBox="40 10 236 190"><path d="M47 84C47 34 62 16 112 16H203C253 16 268 34 268 84V150C268 186 250 196 222 196H93C65 196 47 186 47 150z" fill="#7DB461"/><path d="M49.500 56Q157 35 265.500 56Q268 68 268 81Q157 56 47 81Q47 68 49.500 56z" fill="#1F4F05"/><g fill="#fff"><ellipse cx="112" cy="121" rx="26" ry="32"/><ellipse cx="203" cy="121" rx="26" ry="32"/></g><g fill="#252B27"><ellipse cx="118" cy="122" rx="16" ry="21"/><ellipse cx="209" cy="122" rx="16" ry="21"/></g></svg><b>Buffy</b></div><div class="cp"><span>Message Buffy</span></div></div></div></div></figure><label class="done"><input type="checkbox" data-k="b1">했어요</label></li>
+      <li class="card"><div class="sh"><span class="no">2</span><h3>할 일 정리 부탁하기</h3></div>
+        <p class="do">문장을 복사해 붙여 넣고 Enter를 눌러요.</p><div class="slot" data-say="0"></div><figure class="shot"><div class="win " aria-hidden="true"><div class="talk"><p class="me">이번 주 할 일을 요일별로 정리해 줘</p><p class="it2"><b>월</b> 보고서 마감<br><b>수</b> 학부모 상담<br><b>금</b> 회의 준비</p></div></div><figcaption>이런 답이 와요 (예시)</figcaption></figure><label class="done"><input type="checkbox" data-k="b2">했어요</label></li>
+      <li class="card"><div class="sh"><span class="no">3</span><h3>표로 바꾸기</h3></div>
+        <p class="do">이어서 한 번 더 부탁해요.</p><div class="slot" data-say="1"></div><figure class="shot"><div class="win pad" aria-hidden="true"><table><tr><th>요일</th><th>할 일</th><th>준비물</th></tr><tr><td>월</td><td>보고서 마감</td><td>지난달 자료</td></tr><tr><td>수</td><td>학부모 상담</td><td>상담 기록</td></tr><tr><td>금</td><td>회의 준비</td><td>안건 목록</td></tr></table></div><figcaption>완성 모습 (예시)</figcaption></figure><label class="done"><input type="checkbox" data-k="b3">했어요</label></li>
+    </ol></div>
+    <div class="mb" data-m="2"><div class="mh"><svg class="peek" viewBox="0 0 314 196" aria-hidden="true"><path d="M47 84C47 34 62 16 112 16H203C253 16 268 34 268 84V150C268 186 250 196 222 196H93C65 196 47 186 47 150z" fill="#7DB461"/><path d="M49.500 56Q157 35 265.500 56Q268 68 268 81Q157 56 47 81Q47 68 49.500 56z" fill="#1F4F05"/><ellipse cx="112" cy="121" rx="26" ry="32" fill="#fff"/><ellipse cx="203" cy="121" rx="26" ry="32" fill="#fff"/><ellipse cx="119" cy="122" rx="16" ry="21" fill="#252B27"/><ellipse cx="210" cy="122" rx="16" ry="21" fill="#252B27"/><circle cx="109" cy="106" r="8" fill="#fff"/><circle cx="200" cy="106" r="8" fill="#fff"/><path d="M135 164q11 15 22 2q11 13 22-2" fill="none" stroke="#252B27" stroke-width="8" stroke-linecap="round"/><circle cx="32" cy="172" r="25" fill="#1F4F05"/><circle cx="282" cy="172" r="25" fill="#1F4F05"/></svg><h2>내 소개 페이지 만들기</h2><p class="meta">20분</p></div>
+    <ol class="steps">
+      <li class="card"><div class="sh"><span class="no">1</span><h3>Code 고르기</h3></div>
+        <p class="do">번호 순서대로 눌러요.</p><figure class="shot"><div class="win " aria-hidden="true"><div class="app">
+        <div class="rail"><span class="k"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="4.5"/><path d="M3.5 9h17M9 13v2M15 13v2"/></svg></span><span class="k sel"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></span><span class="k"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></span><span class="k"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span></div>
+        <div class="side"><span class="sw hit"><b class="on">Code</b><b class="">Chat</b><i class="n">1</i></span><span class="it">New chat</span><span class="it hit">New project<i class="n">2</i></span><span class="it dim">Search</span></div>
+        <div class="mn"><p class="q">What can I help build?</p><div class="cp"><span>Ask Freebuff…</span></div></div></div></div></figure><label class="done"><input type="checkbox" data-k="c1">했어요</label></li>
+      <li class="card"><div class="sh"><span class="no">2</span><h3>빈 프로젝트 만들기</h3></div>
+        <p class="do">이번에도 번호 순서대로 눌러요.</p><figure class="shot"><div class="win " aria-hidden="true"><div class="dlg"><b class="t">New project</b><div class="opt3"><span class="o hit">From scratch<i class="n">1</i></span><span class="o dim">GitHub</span><span class="o dim">Template</span></div><div class="drop">Drop files or folders</div><span class="gb end hit">Create project<i class="n">2</i></span></div></div><figcaption>From scratch는 빈 프로젝트로 시작한다는 뜻이에요</figcaption></figure><label class="done"><input type="checkbox" data-k="c2">했어요</label></li>
+      <li class="card"><div class="sh"><span class="no">3</span><h3>만들어 달라고 하기</h3></div>
+        <p class="do">문장을 보내고 기다려요.</p><div class="slot" data-say="2"></div><figure class="shot"><div class="win " aria-hidden="true"><div class="app wide">
+        <div class="rail"><span class="k"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="4.5"/><path d="M3.5 9h17M9 13v2M15 13v2"/></svg></span><span class="k sel"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></span><span class="k"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></span><span class="k"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span></div>
+        
+        <div class="mn"><div class="keys"><b>내 소개</b><span class="k hit"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2.5"/><path d="M14 5v14"/></svg><i class="n">1</i></span></div><div class="split"><div class="talk"><p class="me">내 소개 웹페이지를 만들어 줘</p><small>Worked for 38s</small></div><div class="pv"><b class="t">Browser</b><div class="pg" style=""><span class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="4"/><path d="M4 21c.5-5 4-7 8-7s7.500 2 8 7"/></svg></span><b>홍길동</b><small>AI를 처음 배우는 직장인</small><div class="tg"><i>등산</i><i>커피</i><i>사진</i></div></div></div></div></div></div></div><figcaption>1번을 누르면 옆에 패널이 열려요. Browser에서 확인해요 (예시)</figcaption></figure><details class="help"><summary>중간에 멈추고 싶어요</summary><div class="a"><p>입력창의 네모(■) 단추를 누르면 멈춰요.</p></div></details><label class="done"><input type="checkbox" data-k="c3">했어요</label></li>
+      <li class="card"><div class="sh"><span class="no">4</span><h3>내 이름으로 바꾸기</h3></div>
+        <p class="do">고칠 곳만 콕 집어 말해요.</p><div class="slot" data-say="3"></div><figure class="shot"><div class="win pad" aria-hidden="true"><div class="pair"><div class="pg" style=""><span class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="4"/><path d="M4 21c.5-5 4-7 8-7s7.500 2 8 7"/></svg></span><b>홍길동</b><small>처음 배우는 직장인</small><div class="tg"><i>등산</i><i>커피</i><i>사진</i></div></div><svg class="ar" viewBox="0 0 24 24"><path d="M5 12h13M13 6.500l5.500 5.500-5.500 5.500"/></svg><div class="pg" style=""><span class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="4"/><path d="M4 21c.5-5 4-7 8-7s7.500 2 8 7"/></svg></span><b>김하늘</b><small>즐거운 수업 교사</small><div class="tg"><i>등산</i><i>커피</i><i>사진</i></div></div></div></div><figcaption>이름과 소개만 바뀌어요 (예시)</figcaption></figure><label class="done"><input type="checkbox" data-k="c4">했어요</label></li>
+    </ol></div>
+    <div class="mb" data-m="3"><div class="mh"><svg class="peek" viewBox="0 0 314 196" aria-hidden="true"><path d="M47 84C47 34 62 16 112 16H203C253 16 268 34 268 84V150C268 186 250 196 222 196H93C65 196 47 186 47 150z" fill="#7DB461"/><path d="M49.500 56Q157 35 265.500 56Q268 68 268 81Q157 56 47 81Q47 68 49.500 56z" fill="#1F4F05"/><g fill="none" stroke="#252B27" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M90 130q22-32 45 0M180 130q22-32 45 0"/><path d="M137 160q20 8 40 0q-6 17-20 17t-20-17z" fill="#252B27" stroke-width="3"/></g><circle cx="32" cy="172" r="25" fill="#1F4F05"/><circle cx="282" cy="172" r="25" fill="#1F4F05"/></svg><h2>하나씩 고쳐 보기</h2><p class="meta">10분 · 시간이 남으면</p></div>
+    <ol class="steps">
+      <li class="card"><div class="sh"><span class="no">1</span><h3>인사 단추 더하기</h3></div>
+        <p class="do">미션 2의 대화에 이어서 보내요.</p><div class="slot" data-say="4"></div><figure class="shot"><div class="win pad" aria-hidden="true"><div class="pair"><div class="pg" style=""><span class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="4"/><path d="M4 21c.5-5 4-7 8-7s7.500 2 8 7"/></svg></span><b>김하늘</b><small>즐거운 수업 교사</small><div class="tg"><i>등산</i><i>커피</i><i>사진</i></div></div><svg class="ar" viewBox="0 0 24 24"><path d="M5 12h13M13 6.500l5.500 5.500-5.500 5.500"/></svg><div class="pg" style=""><span class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="4"/><path d="M4 21c.5-5 4-7 8-7s7.500 2 8 7"/></svg></span><b>김하늘</b><small>즐거운 수업 교사</small><div class="tg"><i>등산</i><i>커피</i><i>사진</i></div><span class="hello">인사하기</span><span class="pop">반가워요!</span></div></div></div><figcaption>단추를 누르면 인사말이 나와요 (예시)</figcaption></figure><details class="help"><summary>단추가 안 눌려요</summary><div class="a"><p>“단추를 눌러도 아무 일도 없어”처럼 본 그대로 말해요.</p></div></details><label class="done"><input type="checkbox" data-k="d1" data-opt>했어요</label></li>
+      <li class="card"><div class="sh"><span class="no">2</span><h3>배경색 바꾸기</h3></div>
+        <p class="do">“다른 곳은 바꾸지 마”가 핵심이에요.</p><div class="slot" data-say="5"></div><figure class="shot"><div class="win pad" aria-hidden="true"><div class="pair"><div class="pg" style=""><span class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="4"/><path d="M4 21c.5-5 4-7 8-7s7.500 2 8 7"/></svg></span><b>김하늘</b><small>즐거운 수업 교사</small><div class="tg"><i>등산</i><i>커피</i><i>사진</i></div><span class="hello">인사하기</span></div><svg class="ar" viewBox="0 0 24 24"><path d="M5 12h13M13 6.500l5.500 5.500-5.500 5.500"/></svg><div class="pg" style="background:#D6EEFF"><span class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="4"/><path d="M4 21c.5-5 4-7 8-7s7.500 2 8 7"/></svg></span><b>김하늘</b><small>즐거운 수업 교사</small><div class="tg"><i>등산</i><i>커피</i><i>사진</i></div><span class="hello">인사하기</span></div></div></div><figcaption>배경색만 바뀌어요 (예시)</figcaption></figure><label class="done"><input type="checkbox" data-k="d2" data-opt>했어요</label></li>
+    </ol></div>
+    <details class="more" id="examples"><summary>예시 문장 더 보기</summary><div class="a">
+      <div class="modes" role="group" aria-label="종류 고르기"></div>
+      <div id="list"></div>
+    </div></details>
+    <button class="next" type="button" data-go="set">다음</button>
+  </div>
+</section>
+
+<section class="page" id="set">
+  <header class="hero"><div>
+    <span class="pill">설정</span>
+    <h1 tabindex="-1">내게 맞추기</h1>
+    <p class="sub">필요한 것만 골라서</p>
+    <span class="who" aria-hidden="true"><svg viewBox="-28 -44 370 362">
+      <circle cx="157" cy="140" r="176" fill="#FBFFF7"/>
+      <path d="M32 166L90 150H224L282 166V212H32z" fill="#6A9E4E"/>
+      <g class="hop"><path d="M47 84C47 34 62 16 112 16H203C253 16 268 34 268 84V150C268 186 250 196 222 196H93C65 196 47 186 47 150z" fill="#7DB461"/><path d="M49.500 56Q157 35 265.500 56Q268 68 268 81Q157 56 47 81Q47 68 49.500 56z" fill="#1F4F05"/>
+        <g class="f-open"><ellipse cx="112" cy="121" rx="26" ry="32" fill="#fff"/><ellipse cx="203" cy="121" rx="26" ry="32" fill="#fff"/><ellipse cx="119" cy="122" rx="16" ry="21" fill="#252B27"/><ellipse cx="210" cy="122" rx="16" ry="21" fill="#252B27"/><circle cx="109" cy="106" r="8" fill="#fff"/><circle cx="200" cy="106" r="8" fill="#fff"/><path d="M135 170q11 15 22 2q11 13 22-2" /></g>
+        <g class="f-shut"><path d="M95 98l31 23-31 23M220 98l-31 23 31 23"/><ellipse cx="157" cy="178" rx="8" ry="10" fill="#252B27" stroke="none"/></g>
+        <g class="f-joy"><path d="M90 130q22-32 45 0M180 130q22-32 45 0"/><path d="M137 168q20 8 40 0q-6 17-20 17t-20-17z" fill="#252B27" stroke-width="3"/></g>
+      </g>
+      <circle cx="32" cy="180" r="25" fill="#1F4F05"/><circle cx="282" cy="180" r="25" fill="#1F4F05"/>
+      <rect x="-20" y="196" width="354" height="118" rx="30" fill="#DADCD9"/><rect x="-14" y="200" width="342" height="100" rx="26" fill="#fff"/>
+      <g stroke="#C9CFC6" stroke-width="9" stroke-linecap="round"><path d="M44 230h226M44 268h226"/></g><circle cx="196" cy="230" r="15" fill="#6BA54A"/><circle cx="108" cy="268" r="15" fill="#C2410C"/>
+    </svg></span>
+  </div></header>
+  <div class="in">
+    <ol class="set">
+      <li class="card"><div class="sh"><span class="no">1</span><h3>내 취향 기억시키기</h3></div>
+        <p class="do">Buffy에게 차례로 보내 봐요.</p>
+        <ol class="path">
+          <li class="cm"><span class="txt">기억시키기</span><button class="mc" type="button" data-copy="Remember: 나는 표보다 글머리표로 정리된 답을 좋아해.">복사</button><span class="cmd"><span class="ui">Remember…</span></span></li>
+          <li class="cm"><span class="txt">기억 확인</span><button class="mc" type="button" data-copy="What do you remember?">복사</button><span class="cmd"><span class="ui">What do you remember?</span></span></li>
+          <li class="cm"><span class="txt">기억 지우기</span><button class="mc" type="button" data-copy="Forget: 글머리표를 좋아한다는 것은 잊어 줘.">복사</button><span class="cmd"><span class="ui">Forget…</span></span></li>
+        </ol><label class="done"><input type="checkbox" data-k="e1">해 봤어요</label></li>
+      <li class="card"><div class="sh"><span class="no">2</span><h3>메일·일정 연결</h3><span class="opt">선택</span></div>
+        <p class="do">연결하면 메일과 일정도 부탁할 수 있어요.</p><figure class="shot"><div class="win " aria-hidden="true"><div class="dlg"><b class="t">Integrations</b><div class="row2"><b>Gmail</b><span class="gb hit">Connect<i class="n">1</i></span></div><div class="row2"><b>Google Calendar</b><span class="gb">Connect</span></div></div></div><figcaption>왼쪽 줄의 Integrations를 눌러요. 안 보이면 More 안에 있어요.</figcaption></figure><label class="done"><input type="checkbox" data-k="e2" data-opt>연결했어요</label></li>
+    </ol>
+    <h2 class="sec">다른 기기에서도</h2>
+    <p class="lead"><b>같은 계정</b>으로 로그인하면 대화가 이어져요.</p>
+    <div class="duo">
+      <div class="card"><span class="ic"><svg viewBox="0 0 24 24"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.6"/><path d="M10.8 18h2.4"/></svg></span><h3>휴대폰</h3><div class="btns"><a class="btn" href="https://apps.apple.com/kr/app/id6808416358" target="_blank" rel="noopener">iPhone</a><a class="btn" href="https://play.google.com/store/apps/details?id=com.freebuff.app" target="_blank" rel="noopener">Android</a></div></div>
+      <div class="card"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16.5V20"/></svg></span><h3>PC 앱</h3><div class="btns"><a class="btn ghost" href="https://freebuff.com/docs/install" target="_blank" rel="noopener">설치 안내</a></div></div>
+    </div>
+    <button class="next" type="button" data-go="check">다음</button>
+  </div>
+</section>
+
+<section class="page" id="check">
+  <header class="hero"><div>
+    <span class="pill">확인</span>
+    <h1 tabindex="-1">쓰기 전 점검</h1>
+    <p class="sub">결과물과 조심할 점</p>
+    <span class="who" aria-hidden="true"><svg viewBox="-28 -44 370 362">
+      <circle cx="157" cy="140" r="176" fill="#FBFFF7"/>
+      <path d="M32 166L90 150H224L282 166V212H32z" fill="#6A9E4E"/>
+      <g class="hop"><path d="M47 84C47 34 62 16 112 16H203C253 16 268 34 268 84V150C268 186 250 196 222 196H93C65 196 47 186 47 150z" fill="#7DB461"/><path d="M49.500 56Q157 35 265.500 56Q268 68 268 81Q157 56 47 81Q47 68 49.500 56z" fill="#1F4F05"/>
+        <g class="f-open"><ellipse cx="112" cy="121" rx="26" ry="32" fill="#fff"/><ellipse cx="203" cy="121" rx="26" ry="32" fill="#fff"/><ellipse cx="119" cy="122" rx="16" ry="21" fill="#252B27"/><ellipse cx="210" cy="122" rx="16" ry="21" fill="#252B27"/><circle cx="109" cy="106" r="8" fill="#fff"/><circle cx="200" cy="106" r="8" fill="#fff"/><path d="M135 170q11 15 22 2q11 13 22-2" /></g>
+        <g class="f-shut"><path d="M95 98l31 23-31 23M220 98l-31 23 31 23"/><ellipse cx="157" cy="178" rx="8" ry="10" fill="#252B27" stroke="none"/></g>
+        <g class="f-joy"><path d="M90 130q22-32 45 0M180 130q22-32 45 0"/><path d="M137 168q20 8 40 0q-6 17-20 17t-20-17z" fill="#252B27" stroke-width="3"/></g>
+      </g>
+      <circle cx="32" cy="180" r="25" fill="#1F4F05"/><circle cx="282" cy="180" r="25" fill="#1F4F05"/>
+      <rect x="-20" y="196" width="354" height="118" rx="30" fill="#DADCD9"/><rect x="-14" y="200" width="342" height="100" rx="26" fill="#fff"/>
+      <g fill="none" stroke="#6BA54A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M46 229l10 10 20-21M46 267l10 10 20-21"/></g><g stroke="#C9CFC6" stroke-width="9" stroke-linecap="round"><path d="M104 230h166M104 268h120"/></g>
+    </svg></span>
+  </div></header>
+  <div class="in">
+    <div class="mh"><svg class="peek" viewBox="0 0 314 196" aria-hidden="true"><path d="M47 84C47 34 62 16 112 16H203C253 16 268 34 268 84V150C268 186 250 196 222 196H93C65 196 47 186 47 150z" fill="#7DB461"/><path d="M49.500 56Q157 35 265.500 56Q268 68 268 81Q157 56 47 81Q47 68 49.500 56z" fill="#1F4F05"/><g fill="none" stroke="#252B27" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M90 130q22-32 45 0M180 130q22-32 45 0"/><path d="M137 160q20 8 40 0q-6 17-20 17t-20-17z" fill="#252B27" stroke-width="3"/></g><circle cx="32" cy="172" r="25" fill="#1F4F05"/><circle cx="282" cy="172" r="25" fill="#1F4F05"/></svg><h2>내 결과물</h2></div>
+    <div class="tiles">
+      <label class="tile"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="4.5"/><path d="M3.5 9h17M9 13v2M15 13v2"/></svg></span><span><b>할 일 정리 표</b><small>미션 1</small></span><input type="checkbox" data-k="r1"></label><label class="tile"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.8" r="3.8"/><path d="M4.5 20.5c.6-4.4 3.6-6.6 7.5-6.6s6.900 2.200 7.500 6.600"/></svg></span><span><b>내 소개 페이지</b><small>미션 2</small></span><input type="checkbox" data-k="r2"></label><label class="tile"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span><span><b>단추나 색 바꾸기</b><small>미션 3 · 선택</small></span><input type="checkbox" data-k="r3" data-opt></label>
+    </div>
+    <h2 class="sec">조심할 점</h2>
+    <p class="lead">읽고 체크하세요.</p>
+    <div class="tiles">
+      <label class="tile"><span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span><span><b>민감 정보는 넣지 않기</b><small>대화가 광고 맞춤에 쓰여요.</small></span><input type="checkbox" data-k="w1"></label>
+      <label class="tile"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7"/><path d="M12 7v5.3l3.4 2"/></svg></span><span><b>무료 한도 확인하기</b><small>계정마다 달라요.</small></span><input type="checkbox" data-k="w2"></label>
+      <label class="tile"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg></span><span><b>결제는 금액부터 보기</b><small>Approve를 눌러야 결제돼요.</small></span><input type="checkbox" data-k="w3"></label>
+      <label class="tile"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.8" r="3.8"/><path d="M4.5 20.5c.6-4.4 3.6-6.6 7.5-6.6s6.900 2.200 7.500 6.600"/></svg></span><span><b>만 18세 이상만 쓰기</b><small>초·중·고 수업에는 쓸 수 없어요.</small></span><input type="checkbox" data-k="w4"></label>
+      <label class="tile"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3.500 6.500h6l2 2.500h9v10h-17z"/></svg></span><span><b>PC 앱은 백업 먼저</b><small>Code가 내 파일을 고칠 수 있어요.</small></span><input type="checkbox" data-k="w5"></label>
+      <label class="tile"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="7" cy="5.500" r="2.300"/><circle cx="7" cy="18.500" r="2.300"/><circle cx="17" cy="9" r="2.300"/><path d="M7 7.800v8.400M17 11.300c0 3-4.500 2.700-8.500 5"/></svg></span><span><b>회사 저장소는 연결 안 하기</b><small>GitHub 코드를 평가 파트너가 볼 수 있어요.</small></span><input type="checkbox" data-k="w6"></label>
+    </div>
+    <button class="next" type="button" data-go="faq">다음</button>
+  </div>
+</section>
+
+<section class="page" id="faq">
+  <header class="hero"><div>
+    <span class="pill">질문</span>
+    <h1 tabindex="-1">궁금한 것</h1>
+    <p class="sub">눌러서 답 보기</p>
+    <span class="who" aria-hidden="true"><svg viewBox="-28 -44 370 362">
+      <circle cx="157" cy="140" r="176" fill="#FBFFF7"/>
+      <path d="M32 166L90 150H224L282 166V212H32z" fill="#6A9E4E"/>
+      <g class="hop"><path d="M47 84C47 34 62 16 112 16H203C253 16 268 34 268 84V150C268 186 250 196 222 196H93C65 196 47 186 47 150z" fill="#7DB461"/><path d="M49.500 56Q157 35 265.500 56Q268 68 268 81Q157 56 47 81Q47 68 49.500 56z" fill="#1F4F05"/>
+        <g class="f-open"><ellipse cx="112" cy="121" rx="26" ry="32" fill="#fff"/><ellipse cx="203" cy="121" rx="26" ry="32" fill="#fff"/><ellipse cx="119" cy="122" rx="16" ry="21" fill="#252B27"/><ellipse cx="210" cy="122" rx="16" ry="21" fill="#252B27"/><circle cx="109" cy="106" r="8" fill="#fff"/><circle cx="200" cy="106" r="8" fill="#fff"/><path d="M135 170q11 15 22 2q11 13 22-2" /></g>
+        <g class="f-shut"><path d="M95 98l31 23-31 23M220 98l-31 23 31 23"/><ellipse cx="157" cy="178" rx="8" ry="10" fill="#252B27" stroke="none"/></g>
+        <g class="f-joy"><path d="M90 130q22-32 45 0M180 130q22-32 45 0"/><path d="M137 168q20 8 40 0q-6 17-20 17t-20-17z" fill="#252B27" stroke-width="3"/></g>
+      </g>
+      <circle cx="32" cy="180" r="25" fill="#1F4F05"/><circle cx="282" cy="180" r="25" fill="#1F4F05"/>
+      <rect x="-20" y="196" width="354" height="118" rx="30" fill="#DADCD9"/><rect x="-14" y="200" width="342" height="100" rx="26" fill="#fff"/>
+      <text x="157" y="284" text-anchor="middle" font-size="84" font-weight="800" fill="#6BA54A">?</text>
+    </svg></span>
+  </div></header>
+  <div class="in">
+    
+    <details><summary>왜 무료예요?</summary><div class="a">
+      <p>광고로 운영돼요. 입력창 위에 <b>Ad</b> 표시가 붙은 배너 1개와 가끔 나오는 스폰서 카드가 있어요.</p>
+      <p>요금제, 카드, API 키 없이 시작해요.</p></div></details>
+    <details><summary><span>하루에 얼마나 <span class="nw">쓸 수 있어요?</span></span></summary><div class="a">
+      <p>공식 안내끼리 표현이 달라요.</p>
+      <ul>
+        <li><span>홈페이지: “Free and unlimited”</span></li>
+        <li><span>공식 블로그: 16개국은 무제한, 그 밖의 지역은 하루 최소 5시간</span></li>
+        <li><span>요금 페이지: Free 요금제 하루 30시간<span class="nw">(full access 기준)</span></span></li>
+      </ul>
+      <p>하루 시간은 현지 시간대 자정에 다시 채워지고, 안 쓴 시간은 넘어가지 않아요. 남은 시간이 있어도 멈출 수 있어요.</p>
+      <p><b>내 한도는 로그인 후 <span class="nw">계정에서 확인</span></b></p></div></details>
+    <details><summary><span>한국은 사용량이 <span class="nw">어떻게 돼요?</span></span></summary><div class="a">
+      <p>공식 블로그는 “미국·영국·캐나다·독일·호주 등 16개국”이라고만 적었고, 나머지 나라는 밝히지 않았어요. 계정마다 한도가 달라요.</p>
+      <p><b>내 한도는 로그인 후 <span class="nw">계정에서 확인</span></b></p></div></details>
+    <details><summary>몇 살부터 쓸 수 있어요?</summary><div class="a">
+      <p><b>만 18세 이상</b>이에요. 이용약관과 개인정보처리방침에 적혀 있어요. 초·중·고 수업에 그대로 쓰면 약관 위반이에요.</p></div></details>
+    <details><summary>내 대화는 어디에 쓰여요?</summary><div class="a">
+      <p>대화·프로젝트 데이터가 광고 맞춤과 광고 선택 모델 학습에 쓰여요. 앱에서는 보내기 전 입력 중인 글도 광고 신호로 수집될 수 있어요.</p>
+      <p>광고주는 올린 파일·프로젝트 파일·연결 저장소를 받지 않아요. 다만 제한된 식별값과 이벤트(인증된 전화번호의 해시값 포함)는 받을 수 있어요.</p></div></details>
+    <details><summary>저절로 결제되지 않아요?</summary><div class="a">
+      <p>결제 전에 <span class="ui">Approve</span> 카드에 가게 이름과 금액이 나와요. 내 기기에서 Approve를 눌러야만 결제돼요.</p>
+      <p>Freebuff는 카드 번호를 보지 못해요. 카드는 <span class="ui">Settings</span> → <span class="ui">Wallet</span>에서 관리하고 모두 해제할 수 있어요.</p></div></details>
+    <details><summary>휴대폰에서도 되나요?</summary><div class="a">
+      <p>iPhone과 Android 앱이 있어요. <b>같은 계정</b>으로 로그인하면 대화가 그대로 이어져요.</p>
+      <p>앱 위쪽 전환 단추로 Code·Chat을 고르고, 일을 맡겨 두고 폰을 내려놓으면 끝났을 때 알림이 와요.</p>
+      <div class="btns"><a class="btn" href="https://apps.apple.com/kr/app/id6808416358" target="_blank" rel="noopener">iPhone 설치</a><a class="btn" href="https://play.google.com/store/apps/details?id=com.freebuff.app" target="_blank" rel="noopener">Android 설치</a></div></div></details>
+    <details><summary>유료 요금제가 꼭 필요해요?</summary><div class="a">
+      <p>아니요. 무료만 써도 돼요. 유료는 하루 시간을 늘리고 월 보너스를 받는 선택이에요.</p>
+      <div class="plans">
+        <div><b>Starter</b>월 $8 · 연 $75<br>하루 50시간<br>월 보너스 30시간</div>
+        <div><b>Plus</b>월 $25 · 연 $235<br>하루 80시간<br>월 보너스 50시간</div>
+        <div><b>Pro</b>월 $60 · 연 $560<br>하루 130시간<br>월 보너스 100시간</div>
+      </div>
+      <p>바꾸는 곳은 <span class="ui">Settings</span> → <span class="ui">Billing</span>이에요. 월 요금제는 해지하면 바로 끝나고 환불이 없어요. 연 요금제는 다음 갱신만 멈춰요. 베타 기간이라 한도는 바뀔 수 있어요.</p></div></details>
+    <details><summary><span>쓰던 AI 구독을 <span class="nw">연결할 수 있어요?</span></span></summary><div class="a">
+      <p>돼요. Claude 구독이나 Anthropic 키(Claude Code), ChatGPT 로그인이나 OpenAI 키(Codex), OpenRouter 같은 서비스를 연결할 수 있어요.</p>
+      <p>이렇게 돌린 작업은 Freebuff 사용량에서 빠지지 않아요.</p></div></details>
+
+    <div class="src"><b>2026년 12월 23~24일에 확인한 내용이에요.</b> 화면 그림은 공식 문서를 보고 간단히 다시 그렸어요. 서비스가 바뀌면 메뉴 이름이나 한도가 다를 수 있어요. Freebuff가 만든 공식 자료가 아니에요.
+      <details><summary>참고한 곳 보기</summary><div class="a"><ol><li><a href="https://freebuff.com" target="_blank" rel="noopener">공식 홈페이지</a></li>
+        <li><a href="https://freebuff.com/free" target="_blank" rel="noopener">무료 안내 페이지</a></li>
+        <li><a href="https://freebuff.com/pricing" target="_blank" rel="noopener">요금 페이지</a></li>
+        <li><a href="https://freebuff.com/docs" target="_blank" rel="noopener">공식 문서 첫 화면</a></li>
+        <li><a href="https://freebuff.com/docs/free" target="_blank" rel="noopener">How it is free</a></li>
+        <li><a href="https://freebuff.com/docs/install" target="_blank" rel="noopener">Install</a></li>
+        <li><a href="https://freebuff.com/docs/first-chat" target="_blank" rel="noopener">Your first chat</a></li>
+        <li><a href="https://freebuff.com/docs/buffy" target="_blank" rel="noopener">Meet Buffy</a></li>
+        <li><a href="https://freebuff.com/docs/projects" target="_blank" rel="noopener">Projects</a></li>
+        <li><a href="https://freebuff.com/docs/where-it-runs" target="_blank" rel="noopener">Where it runs</a></li>
+        <li><a href="https://freebuff.com/docs/panel" target="_blank" rel="noopener">The panel</a></li>
+        <li><a href="https://freebuff.com/docs/integrations" target="_blank" rel="noopener">Integrations</a></li>
+        <li><a href="https://freebuff.com/docs/mobile" target="_blank" rel="noopener">The phone apps</a></li>
+        <li><a href="https://freebuff.com/docs/models" target="_blank" rel="noopener">Models</a></li>
+        <li><a href="https://freebuff.com/terms-of-service" target="_blank" rel="noopener">이용약관</a></li>
+        <li><a href="https://freebuff.com/privacy-policy" target="_blank" rel="noopener">개인정보처리방침</a></li>
+        <li><a href="https://freebuff.com/blog/we-raised-15m-to-keep-ai-free" target="_blank" rel="noopener">공식 블로그(2026-12-15)</a></li>
+        <li><span><a href="https://techcrunch.com/2026/12/15/freebuff-raises-15m-as-it-bets-ads-can-pay-for-free-ai-tools/" target="_blank" rel="noopener">TechCrunch(2026-12-15)</a> <span class="nw">· 보도 기준</span></span></li>
+        <li><span><a href="https://github.com/CodebuffAI/freebuff" target="_blank" rel="noopener">공식 GitHub</a> <span class="nw">· 직접 열지 않음</span></span></li>
+        <li><a href="https://apps.apple.com/kr/app/id6808416358" target="_blank" rel="noopener">App Store(한국)</a></li>
+        <li><span><a href="https://play.google.com/store/apps/details?id=com.freebuff.app" target="_blank" rel="noopener">Google Play</a> <span class="nw">· 검색 결과로 확인</span></span></li>
+      </ol></div></details></div>
+  </div>
+</section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// [ ] 안은 수강생이 고쳐 쓰는 칸, { } 안은 멈춤 말입니다.
+const SAY = [
+  ['Buffy', '이번 주 할 일 정리 · 미션 1', '이번 주 할 일을 요일별로 정리해 줘. 내 직업: [초등학교 교사]. 할 일: [보고서 마감, 학부모 상담, 회의 준비].'],
+  ['Buffy', '표로 바꾸기 · 미션 1', '방금 정리한 내용을 [요일, 할 일, 준비물] 세 칸짜리 표로 바꿔 줘.'],
+  ['Code', '내 소개 페이지 · 미션 2', '내 소개 웹페이지를 HTML 한 파일로 만들어 줘. 이름은 [홍길동], 한 줄 소개는 [AI를 처음 배우는 직장인], 좋아하는 것은 [등산, 커피, 사진]으로 넣어 줘.'],
+  ['Code', '이름 바꾸기 · 미션 2', '이름과 한 줄 소개만 바꿔 줘. 이름: [김하늘]. 한 줄 소개: [수업을 즐겁게 만드는 교사]. 다른 곳은 그대로 둬.'],
+  ['Code', '인사 단추 · 미션 3', '누르면 “[반가워요!]”라는 인사말이 나오는 단추를 추가해 줘. 다른 곳은 바꾸지 마.'],
+  ['Code', '색 바꾸기 · 미션 3', '배경색만 [연한 하늘색]으로 바꿔 줘. 다른 곳은 바꾸지 마.'],
+  ['Buffy', '아침 요약 받기', '매일 아침 [8시]에 오늘 일정이랑 꼭 답해야 할 메일만 [3줄]로 정리해서 알려 줘.', 'Gmail·Calendar를 Connect로 연결한 뒤 써요'],
+  ['Buffy', '시간 맞춰 알림', '오늘 저녁 [6시]에 [엄마한테 전화하라고] 알려 줘.'],
+  ['Buffy', '화면 글씨 키우기', '[글씨를 조금 크게] 해 주고, 화면 테마도 바꿔 줘.'],
+  ['Chat', '영수증을 표로', '이 PDF 영수증 [10장]을 읽고 날짜·가게·금액 표로 만들고, 맨 아래에 합계를 넣어 줘.', '+ 단추로 파일을 첨부한 뒤 보내요'],
+  ['Chat', '회의 메모 정리', '회의 메모를 붙여 넣을게. [결정된 것, 할 일, 담당자]로 나눠서 정리해 줘.'],
+  ['Chat', '안내 문자 초안', '[다음 주 화요일 오후 2시] 모임이 [수요일 오후 3시]로 바뀌었어. 참석자에게 보낼 짧은 안내 문자를 써 줘. {보내기 전에 나에게 먼저 보여 줘.}'],
+  ['Chat', '긴 문서 3줄 요약', '첨부한 [안내 문서]를 처음 읽는 사람 기준으로 핵심만 [3줄]로 요약하고, 헷갈릴 만한 질문 3개를 뽑아 줘.', '+ 단추로 파일을 첨부한 뒤 보내요'],
+  ['Chat', '여행 일정표', '다음 주 [3박 4일 제주] 가족여행 일정을 하루씩 표로 짜 줘. [아이 둘, 렌터카 이동] 기준이야.'],
+  ['Websites', '공방 수업 소개', '동네 공방 [원데이 클래스] 소개 페이지 1장 만들어 줘. 수업 이름, 날짜, 가격, 신청 방법 칸을 넣어 줘. {게시하기 전에 먼저 물어봐.}', '왼쪽 줄의 Sites에서 시작해요. 안 보이면 More 안에 있어요. 공개 페이지라 집 주소·연락처는 넣지 않아요'],
+  ['Websites', '독서 모임 모집', '[주말 독서 모임] 안내 페이지 1장 만들어 줘. 모임 시간, 진행 방식, 이번 달 책, 자주 묻는 질문 3개를 넣어 줘. {게시하기 전에 먼저 물어봐.}', '왼쪽 줄의 Sites에서 시작해요. 안 보이면 More 안에 있어요. 공개 페이지라 집 주소·연락처는 넣지 않아요'],
+  ['Websites', '강사 프로필', '강사 소개 페이지 1장 만들어 줘. 한 줄 소개, 주요 강의 주제 [3개], 경력 요약 칸을 넣어 줘. {게시하기 전에 먼저 물어봐.}', '왼쪽 줄의 Sites에서 시작해요. 안 보이면 More 안에 있어요. 공개 페이지라 집 주소·연락처는 넣지 않아요'],
+  ['Code', '고치기 전에 보여 주기', '[단추를 눌러도 아무 일도 없어]. 원인을 쉬운 말로 설명하고, 파일을 고치기 전에 고칠 줄만 먼저 보여 줘.']
+]
+const KINDS = ['Buffy', 'Chat', 'Websites', 'Code']
+const ICON = {
+  Buffy: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.8 13.6q3.2 2.8 6.4 0M9.3 9.6v.4M14.7 9.6v.4"/></svg>',
+  Chat: '<svg viewBox="0 0 24 24"><path d="M4 5.5h16V16h-8.5L7 20v-4H4z"/></svg>',
+  Websites: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5q-4 8.5 0 17M12 3.5q4 8.5 0 17"/></svg>',
+  Code: '<svg viewBox="0 0 24 24"><path d="M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5"/></svg>'
+}
+const COPY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 5.5v-.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h.5"/></svg>'
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)]
+const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// 저장: 막혀 있으면 이 창에서만 기억합니다.
+const KEY = 'freebuff-practice-v2'
+let store = null
+try { localStorage.setItem(KEY + '-t', '1'); localStorage.removeItem(KEY + '-t'); store = localStorage } catch (e) { store = null }
+let saved = {}
+if (store) { try { saved = JSON.parse(store.getItem(KEY) || '{}') || {} } catch (e) { saved = {} } } else { $('#nosave').hidden = false }
+function keep(k, v) { saved[k] = v; if (store) { try { store.setItem(KEY, JSON.stringify(saved)) } catch (e) {} } marks() }
+
+const toast = $('#toast'); let timer
+function tell(text) { toast.textContent = text; toast.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => toast.classList.remove('on'), 2200) }
+
+async function copy(text) {
+  try { if (navigator.clipboard && window.isSecureContext !== false) { await navigator.clipboard.writeText(text); return true } } catch (e) {}
+  try {
+    const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0'
+    document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok
+  } catch (e) { return false }
+}
+function selectText(el) { try { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r) } catch (e) {} }
+
+// 예시 문장 카드
+const list = $('#list')
+SAY.forEach(([kind, title, text, note], i) => {
+  const slot = $('.slot[data-say="' + i + '"]')
+  const card = document.createElement('article'); card.className = 'say'; card.dataset.kind = kind
+  const sh = document.createElement('div'); sh.className = 'sh'
+  const mi = document.createElement('span'); mi.className = 'mi'; mi.innerHTML = ICON[kind]; mi.setAttribute('aria-hidden', 'true')
+  const h = document.createElement('h3'); h.textContent = title
+  sh.append(mi, h)
+  const t = document.createElement('div'); t.className = 't'
+  text.split(/(\[[^\]]+\]|\{[^}]+\})/).forEach((x) => {
+    if (!x) return
+    if (x[0] === '[') {
+      const m = document.createElement('mark'); const orig = x.slice(1, -1); m.textContent = orig
+      m.contentEditable = 'true'; m.spellcheck = false; m.setAttribute('role', 'textbox'); m.setAttribute('aria-label', '고쳐 쓰는 칸')
+      m.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); m.blur() } })
+      m.addEventListener('paste', (e) => { e.preventDefault(); const p = (e.clipboardData || window.clipboardData).getData('text').replace(/\s+/g, ' '); document.execCommand('insertText', false, p) })
+      m.addEventListener('blur', () => { if (!m.textContent.trim()) m.textContent = orig })
+      t.append(m)
+    } else if (x[0] === '{') {
+      const s = document.createElement('span'); s.className = 'stop'; s.textContent = x.slice(1, -1); t.append(s)
+    } else t.append(x)
+  })
+  let body = t
+  if (kind === 'Code') {
+    body = document.createElement('div'); body.className = 'term'
+    const bar = document.createElement('div'); bar.className = 'bar'; bar.innerHTML = '<span></span><span></span><span></span>'
+    body.append(bar, t)
+  } else t.classList.add('bubble')
+  const row = document.createElement('div'); row.className = 'row'
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'copy'; b.innerHTML = COPY_ICON + '복사'
+  const did = document.createElement('span'); did.className = 'did'; did.textContent = saved['s' + i] ? '✓ 복사했어요' : ''
+  b.addEventListener('click', async () => {
+    const txt = t.textContent.replace(/\s+/g, ' ').trim()
+    if (await copy(txt)) { did.textContent = '✓ 복사했어요'; keep('s' + i, true); tell('복사했어요. 입력창에 붙여 넣으세요') }
+    else { selectText(t); tell('문장을 선택해 뒀어요. Ctrl+C나 길게 눌러 복사하세요') }
+  })
+  row.append(b, did)
+  if (!slot) card.append(sh)
+  card.append(body, row)
+  if (note) { const n = document.createElement('p'); n.className = 'note'; n.textContent = note; card.append(n) }
+  ;(slot || list).append(card)
+})
+
+const modes = $('.modes')
+KINDS.forEach((k) => {
+  const b = document.createElement('button'); b.type = 'button'; b.dataset.kind = k; b.innerHTML = ICON[k] + '<span>' + k + '</span>'
+  b.addEventListener('click', () => setKind(k)); modes.append(b)
+})
+function setKind(k) {
+  $$('.modes button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.kind === k))
+  $$('#list .say').forEach((c) => { c.hidden = c.dataset.kind !== k })
+}
+setKind('Buffy')
+// 미션은 하나씩 보여 줍니다.
+function setMission(m) {
+  $$('.ms button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === m))
+  $$('.mb').forEach((d) => { d.hidden = d.dataset.m !== m })
+}
+$$('.ms button').forEach((b) => b.addEventListener('click', () => { setMission(b.dataset.m); keep('m', b.dataset.m) }))
+setMission(['1', '2', '3'].includes(saved.m) ? saved.m : '1')
+
+// 설정 탭의 짧은 복사 단추
+$$('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+  if (await copy(b.dataset.copy)) tell('복사했어요. Buffy에 붙여 넣으세요')
+  else tell('복사가 막혔어요. 문장을 직접 입력해 주세요: ' + b.dataset.copy)
+}))
+
+// 체크와 탭 표시
+$$('.done input,.tile input').forEach((i) => { i.checked = !!saved[i.dataset.k]; i.addEventListener('change', () => keep(i.dataset.k, i.checked)) })
+$$('#faq details').forEach((d) => d.addEventListener('toggle', () => { if (d.open && !saved.faq) keep('faq', true) }))
+function marks() {
+  for (const a of $$('.tabs a')) {
+    const id = a.hash.slice(1)
+    let ok
+    if (id === 'faq') ok = !!saved.faq
+    else { const req = $$('#' + id + ' [data-k]:not([data-opt])'); ok = req.length > 0 && req.every((b) => b.checked) }
+    a.classList.toggle('ok', ok)
+    if (ok) a.setAttribute('aria-label', a.textContent.trim() + ' (다 했어요)'); else a.removeAttribute('aria-label')
+  }
+}
+
+// 탭 이동: 주소 끝 #use 처럼 붙이면 그 탭이 열립니다.
+const pages = $$('.page')
+function show(first) {
+  const id = pages.some((p) => '#' + p.id === location.hash) ? location.hash.slice(1) : 'start'
+  pages.forEach((p) => { p.hidden = p.id !== id })
+  $$('.tabs a').forEach((a) => { if (a.hash === '#' + id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current') })
+  const page = document.getElementById(id)
+  ;[...page.querySelectorAll('.in > *')].forEach((el, n) => el.style.setProperty('--d', Math.min(n, 12)))
+  page.classList.remove('enter'); void page.offsetWidth; page.classList.add('enter')
+  scrollTo(0, 0)
+  if (!first) page.querySelector('h1').focus({ preventScroll: true })
+}
+$$('[data-go]').forEach((b) => b.addEventListener('click', () => { location.hash = b.dataset.go }))
+addEventListener('hashchange', () => show())
+marks(); show(true)
+</script>
+</body>
+</html>
